@@ -62,13 +62,14 @@ async function buildPendingGeneration(){
 
 async function doGenerate(){
   if(preparingGeneration)return;
+  if(!isTextOnlyCreation()&&sharedReferenceManager.getAll().some(ref=>ref.status!=='ready')){toast('请等待参考图上传成功，或重试失败的图片');return}
   hideComposerError();
   const apiKey=Settings.getKey(),initialPrompt=els.promptInput.value.trim();
   if(!apiKey&&MODEL_CONFIG[activeModel].provider!=='moss'){Settings.openPage();toast('请先保存 API Key');return}
   if(!initialPrompt){showComposerError('请填写提示词。');return}
 
   preparingGeneration=true;
-  els.sendBtn.disabled=true;
+  els.sendBtn.dataset.preparing='true';els.sendBtn.disabled=true;
   ensureNotificationPermission();
   try{
 
@@ -86,7 +87,7 @@ async function doGenerate(){
     toast('任务准备失败：'+message);
   }finally{
     preparingGeneration=false;
-    els.sendBtn.disabled=false;
+    delete els.sendBtn.dataset.preparing;renderRefRow();
   }
 }
 

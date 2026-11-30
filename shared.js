@@ -1,7 +1,7 @@
 "use strict";
 const APIMART_BASE='https://api.apimart.ai/v1';
 // 每次完成一次改动并提交时递增。
-const APP_VERSION='469.0';
+const APP_VERSION='470.0';
 const DB_NAME='mihu-design-os',DB_VERSION=2,STORE_NAME='images',JOB_STORE_NAME='generation-jobs';
 const HISTORY_BACKUP_KEY='mihu-history-backup-v1';
 const PROMPT_ANALYSIS_MODEL='gpt-5.6-luna';
@@ -598,6 +598,20 @@ function notifyGenerated(modelName){if(!('Notification' in window)||Notification
 function createReferenceManager(els,maxFiles=10,maxBytes=10*1024*1024,maxTotal=50*1024*1024){
   const types=new Set(['image/jpeg','image/png','image/webp']);
   const state={files:[]};
+  const changed=()=>{if(typeof els.onChange==='function')els.onChange()};
+  async function uploadEntry(entry){
+    if(entry.uploadPromise)return entry.uploadPromise;
+    entry.status='uploading';entry.error='';changed();
+    entry.uploadPromise=(async()=>{
+      try{
+        const url=entry.remote&&!entry.file?.size?entry.url:(!Archive.isAvailable()?await fileToDataURI(entry.file):(await Archive.reference(entry.file)).url);
+        const probe=new Image();
+        await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('验证参考图超时，请检查网络后重试。')),15000);probe.onload=()=>{clearTimeout(timer);resolve()};probe.onerror=()=>{clearTimeout(timer);reject(new Error('上传后的参考图无法读取，请重试。'))};probe.src=url});
+        entry.uploadedUrl=url;entry.remote=true;entry.status='ready';
+      }catch(error){entry.status='failed';entry.error=error?.message||'参考图上传失败，请重试。'}
+      finally{entry.uploadPromise=null;changed()}
+    })();return entry.uploadPromise;
+  }
   els=els||{};
   function render(){
     if(!els.grid)return;
@@ -628,12 +642,12 @@ function createReferenceManager(els,maxFiles=10,maxBytes=10*1024*1024,maxTotal=5
       if(!types.has(file.type)){errors.push((file.name||'文件')+'：格式不支持');continue}
       if(file.size>maxBytes){errors.push((file.name||'文件')+'：超过 10MB');continue}
       if(totalBytes+file.size>maxTotal){errors.push((file.name||'文件')+'：总大小超过 50MB');continue}
-      accepted.push({file,url:URL.createObjectURL(file)});totalBytes+=file.size;remaining--;
+      accepted.push({file,url:URL.createObjectURL(file),status:'uploading'});totalBytes+=file.size;remaining--;
     }
     state.files.push(...accepted);render();if(els.fileInput)els.fileInput.value='';
     if(hitMax)errors.push('已达到 '+maxFiles+' 张上限');
     if(errors.length&&els.error)showError(els.error,errors.slice(0,3).join('；')+(errors.length>3?'；还有更多未添加':''));
-    return Promise.resolve();
+    changed();accepted.forEach(uploadEntry);return Promise.resolve();
   }
   if(els.dropzone&&els.fileInput){
     els.dropzone.onclick=()=>els.fileInput.click();
@@ -645,10 +659,10 @@ function createReferenceManager(els,maxFiles=10,maxBytes=10*1024*1024,maxTotal=5
   render();
   function addRemote(url,name='画布图片'){
     if(!url||state.files.length>=maxFiles)return false;
-    state.files.push({file:{name,size:0,type:'image/remote'},url,remote:true});render();return true;
+    const entry={file:{name,size:0,type:'image/remote'},url,remote:true,status:'uploading'};state.files.push(entry);render();changed();uploadEntry(entry);return true;
   }
   return {
-    state,add,addFiles:add,addRemote,remove,render,
+    state,add,addFiles:add,addRemote,remove,render,retry(index){const entry=state.files[index];if(entry?.status==='failed')uploadEntry(entry)},
     move(from,to){
       if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=state.files.length||to>=state.files.length)return false;
       state.files.splice(to,0,state.files.splice(from,1)[0]);render();return true;
@@ -658,6 +672,7 @@ function createReferenceManager(els,maxFiles=10,maxBytes=10*1024*1024,maxTotal=5
       const urls=[];
       for(let index=0;index<state.files.length;index++){
         const entry=state.files[index];
+        if(entry.status!=='ready')throw new Error(entry.status==='failed'?(entry.error||'参考图上传失败，请重试。'):'参考图正在上传，请稍候。');
         if(entry.remote){urls.push(entry.uploadedUrl||entry.url);continue}
         try{
           if(!Archive.isAvailable()){urls.push(await fileToDataURI(entry.file));continue}
@@ -673,7 +688,7 @@ function createReferenceManager(els,maxFiles=10,maxBytes=10*1024*1024,maxTotal=5
       render();return urls;
     },
     getDataURIs(){return Promise.all(state.files.map(e=>e.remote?(e.uploadedUrl||e.url):fileToDataURI(e.file)))},
-    getAll(){return state.files.map(e=>({file:e.file,dataUrl:e.url}))},
+    getAll(){return state.files.map(e=>({file:e.file,dataUrl:e.url,status:e.status,error:e.error}))},
     isEmpty(){return state.files.length===0},
     count(){return state.files.length}
   };

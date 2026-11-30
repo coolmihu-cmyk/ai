@@ -15,7 +15,7 @@ const RESOLUTION_ICONS={
   '2K':'icon/resolution-2k.png','4k':'icon/resolution-4k.png','4K':'icon/resolution-4k.png'
 };
 const sharedReferenceManager=createReferenceManager({
-  dropzone:null,fileInput:null,grid:null,count:null,error:els.errorMsg
+  dropzone:null,fileInput:null,grid:null,count:null,error:els.errorMsg,onChange:()=>renderRefRow()
 });
 for(const key of Object.keys(MODEL_CONFIG))refManagers[key]=sharedReferenceManager;
 function getRatioFrameSize(ratio){
@@ -499,6 +499,9 @@ function renderRefRow(){
   if(MODEL_CONFIG[activeModel].referenceCredits)renderModelSettings();
   els.refRow.innerHTML='';
   const textOnly=isTextOnlyCreation();
+  const blocked=!textOnly&&refs.some(ref=>ref.status!=='ready');
+  els.sendBtn.disabled=blocked||els.sendBtn.dataset.preparing==='true';
+  els.sendBtn.title=blocked?'参考图上传中或上传失败，请等待或重试':'Ctrl + Enter 生成';
   els.refRow.hidden=textOnly;els.refBtn.hidden=textOnly;els.fileInput.disabled=textOnly;
   if(els.oneClickStyleBtn)els.oneClickStyleBtn.hidden=textOnly;
   els.composer.classList.toggle('is-text-only-model',textOnly);
@@ -521,8 +524,13 @@ function renderRefRow(){
       thumb.style.setProperty('--ref-top',(i%3)*2+'px');
       const image=document.createElement('img');image.src=ref.dataUrl;image.alt='参考图 '+(i+1);image.draggable=false;
       const label=document.createElement('span');label.className='ref-number';label.textContent='参考图 '+(i+1);
+      const status=document.createElement(ref.status==='failed'?'button':'span');
+      status.className='ref-upload-status is-'+ref.status;
+      const statusText=ref.status==='ready'?'上传成功':ref.status==='failed'?'上传失败，点击重试':'正在上传';
+      status.title=ref.error||statusText;status.setAttribute('aria-label',statusText);
+      if(ref.status==='failed'){status.type='button';status.textContent='!';status.onclick=event=>{event.stopPropagation();mgr.retry(i)}}
       const remove=document.createElement('button');remove.type='button';remove.className='ref-remove';remove.textContent='×';remove.setAttribute('aria-label','移除参考图 '+(i+1));
-      thumb.append(image,label,remove);thumb.draggable=true;thumb.title='拖动调整顺序 · 参考图 '+(i+1);
+      thumb.append(image,label,remove,status);thumb.draggable=true;thumb.title='拖动调整顺序 · 参考图 '+(i+1);
       thumb.addEventListener('dragstart',event=>{
         if(preparingGeneration){event.preventDefault();return}
         draggedReferenceIndex=i;event.dataTransfer.effectAllowed='move';
