@@ -1,6 +1,6 @@
 /* Shared generation execution for the homepage and asset workspace. */
 const GenerationQueue=(()=>{
-  let running=false,activeJob=null;
+  let running=false,activeJob=null,lastItemId=0;
   const states=new Map();
   const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('mihu-generation-updates'):null;
   function emit(message){channel?.postMessage(message);window.dispatchEvent(new Event('mihu-generation-updated'))}
@@ -24,12 +24,18 @@ const GenerationQueue=(()=>{
     if(running)return false;
     running=true;
     try{return await GenerationExecutionLock.run(async()=>{
+      const active=new Map();
       while(true){
         const jobs=await PendingGeneration.loadAll();
-        const next=jobs.find(job=>!job.failedAt);
-        if(!next){activeJob=null;hooks.idle?.(jobs);break}
-        activeJob=next;hooks.started?.(next);
-        await runJob(next,hooks);activeJob=null;
+        for(const job of jobs){
+          if(active.size>=10)break;
+          if(job.failedAt||active.has(job.id))continue;
+          activeJob=job;hooks.started?.(job);
+          const promise=runJob(job,hooks).catch(async error=>{console.warn('任务执行异常',error);job.failedAt=new Date().toISOString();job.lastError=error?.message||'任务处理失败';await PendingGeneration.save(job);states.delete(job.id);emit({type:'failed',id:job.id})}).finally(()=>active.delete(job.id));
+          active.set(job.id,promise);
+        }
+        if(!active.size){activeJob=null;hooks.idle?.(jobs);break}
+        await Promise.race([...active.values(),new Promise(resolve=>setTimeout(resolve,500))]);
       }
     })}finally{running=false;activeJob=null}
   }
@@ -68,7 +74,7 @@ async function execute(job,hooks={}){
         onProgress:hooks.progress
       });
     }
-    const itemId=Date.now(),createdAt=new Date().toISOString();
+    const itemId=lastItemId=Math.max(Date.now(),lastItemId+1),createdAt=new Date().toISOString();
     let archived=false,historyKey='';
     if(!isMoss&&Archive.isAvailable()){
       try{
