@@ -11,17 +11,29 @@ function readConfig(env){const required=['COS_SECRET_ID','COS_SECRET_KEY','COS_B
 function canonicalHeaderValue(value){return encodeURIComponent(String(value).trim().replace(/\s+/g,' '))}
 async function cosAuthorization({secretId,secretKey,keyTime,method,pathname,headers}){const normalized=Object.entries(headers).map(([name,value])=>[name.toLowerCase(),canonicalHeaderValue(value)]).sort(([a],[b])=>a.localeCompare(b));const headerList=normalized.map(([name])=>name).join(';');const httpHeaders=normalized.map(([name,value])=>name+'='+value).join('&');const httpString=method.toLowerCase()+'\n'+pathname+'\n\n'+httpHeaders+'\n';const signKey=await hmacSha1(secretKey,keyTime);const stringToSign='sha1\n'+keyTime+'\n'+await sha1(httpString)+'\n';const signature=await hmacSha1(signKey,stringToSign);return 'q-sign-algorithm=sha1&q-ak='+encodeURIComponent(secretId)+'&q-sign-time='+keyTime+'&q-key-time='+keyTime+'&q-header-list='+headerList+'&q-url-param-list=&q-signature='+signature}
 function makeObjectKey(extension,token,contentHash){return 'references/key-'+token+'/'+contentHash+'.'+extension}
+async function readImageStream(request){
+  if(!request.body)throw new Error('没有收到参考图片。');
+  const reader=request.body.getReader(),chunks=[];let size=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_IMAGE_BYTES){await reader.cancel();throw new Error('图片超过 20MB，无法上传。')}chunks.push(value)}}finally{reader.releaseLock()}
+  if(!size)throw new Error('没有收到参考图片。');
+  const content=new Uint8Array(size);let offset=0;for(const chunk of chunks){content.set(chunk,offset);offset+=chunk.byteLength}return content;
+}
 export async function onRequestOptions(){return new Response(null,{status:204,headers:{'Allow':'POST, OPTIONS'}})}
 export async function onRequestPost(context){
   try{
     if(context.request.headers.get('Origin')!=='https://pic.supmihu.cn')return json({error:'不允许跨站上传参考图。'},403);
     const token=historyToken(context.request);if(!token)throw new Error('请先在设置中保存 API Key 后再上传参考图。');
-    const form=await context.request.formData(),file=form.get('file');
-    if(!file||typeof file.arrayBuffer!=='function')throw new Error('没有收到参考图片。');
-    const contentType=(file.type||'').toLowerCase(),extension=ALLOWED_TYPES.get(contentType);
+    const rawType=(context.request.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+    let contentType,content;
+    if(ALLOWED_TYPES.has(rawType)){contentType=rawType;content=await readImageStream(context.request)}
+    else if(rawType==='multipart/form-data'){
+      const form=await context.request.formData(),file=form.get('file');
+      if(!file||typeof file.arrayBuffer!=='function')throw new Error('没有收到参考图片。');
+      contentType=(file.type||'').toLowerCase();if(file.size>MAX_IMAGE_BYTES)throw new Error('图片超过 20MB，无法上传。');content=await file.arrayBuffer();
+    }else throw new Error('仅支持 PNG、JPG 或 WebP 图片。');
+    const extension=ALLOWED_TYPES.get(contentType);
     if(!extension)throw new Error('仅支持 PNG、JPG 或 WebP 图片。');
-    if(file.size>MAX_IMAGE_BYTES)throw new Error('图片超过 20MB，无法上传。');
-    const content=await file.arrayBuffer(),contentHash=await sha256(content),config=readConfig(context.env),objectKey=makeObjectKey(extension,token,contentHash),host=config.COS_BUCKET+'.cos.'+config.COS_REGION+'.myqcloud.com',pathname='/'+objectKey,now=Math.floor(Date.now()/1000),keyTime=now+';'+(now+900);
+    const contentHash=await sha256(content),config=readConfig(context.env),objectKey=makeObjectKey(extension,token,contentHash),host=config.COS_BUCKET+'.cos.'+config.COS_REGION+'.myqcloud.com',pathname='/'+objectKey,now=Math.floor(Date.now()/1000),keyTime=now+';'+(now+900);
     const headers={'cache-control':'public, max-age=31536000, immutable','content-type':contentType,'host':host,'x-cos-forbid-overwrite':'true'};
     const authorization=await cosAuthorization({secretId:config.COS_SECRET_ID,secretKey:config.COS_SECRET_KEY,keyTime,method:'PUT',pathname,headers});
     const upload=await fetch('https://'+host+pathname,{method:'PUT',headers:{Authorization:authorization,'Cache-Control':headers['cache-control'],'Content-Type':contentType,'x-cos-forbid-overwrite':'true'},body:content});

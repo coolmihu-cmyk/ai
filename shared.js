@@ -1,7 +1,7 @@
 "use strict";
 const APIMART_BASE='https://api.apimart.ai/v1';
 // 每次完成一次改动并提交时递增。
-const APP_VERSION='466.0';
+const APP_VERSION='467.0';
 const DB_NAME='mihu-design-os',DB_VERSION=2,STORE_NAME='images',JOB_STORE_NAME='generation-jobs';
 const HISTORY_BACKUP_KEY='mihu-history-backup-v1';
 const PROMPT_ANALYSIS_MODEL='gpt-5.6-luna';
@@ -381,8 +381,7 @@ const Archive={
     let lastError;
     for(let attempt=1;attempt<=3;attempt++){
       try{
-        const form=new FormData();form.append('file',file,file.name||'reference-image');
-        const response=await fetch('/api/upload-reference-image',{method:'POST',headers:{'X-History-Key':token,'Accept':'application/json'},body:form});
+        const response=await fetch('/api/upload-reference-image',{method:'POST',headers:{'X-History-Key':token,'Accept':'application/json','Content-Type':file.type},body:file});
         const data=await response.json().catch(()=>({}));
         if(response.ok&&data.url)return data;
         lastError=new Error(data.error||'参考图上传失败（HTTP '+response.status+'）。');

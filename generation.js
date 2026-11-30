@@ -83,7 +83,7 @@ async function doGenerate(){
   }catch(error){
     const message=error?.message||'任务准备失败，请重试。';
     showComposerError(message);
-    toast('任务准备失败');
+    toast('任务准备失败：'+message);
   }finally{
     preparingGeneration=false;
     els.sendBtn.disabled=false;
