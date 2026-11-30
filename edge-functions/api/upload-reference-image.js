@@ -10,11 +10,11 @@ function historyToken(request){const token=request.headers.get('X-History-Key')|
 function readConfig(env){const required=['COS_SECRET_ID','COS_SECRET_KEY','COS_BUCKET','COS_REGION','COS_PUBLIC_BASE_URL'];const missing=required.filter(name=>!env?.[name]);if(missing.length)throw new Error('归档服务尚未配置：'+missing.join('、'));return Object.fromEntries(required.map(name=>[name,String(env[name]).trim()]))}
 function canonicalHeaderValue(value){return encodeURIComponent(String(value).trim().replace(/\s+/g,' '))}
 async function cosAuthorization({secretId,secretKey,keyTime,method,pathname,headers}){const normalized=Object.entries(headers).map(([name,value])=>[name.toLowerCase(),canonicalHeaderValue(value)]).sort(([a],[b])=>a.localeCompare(b));const headerList=normalized.map(([name])=>name).join(';');const httpHeaders=normalized.map(([name,value])=>name+'='+value).join('&');const httpString=method.toLowerCase()+'\n'+pathname+'\n\n'+httpHeaders+'\n';const signKey=await hmacSha1(secretKey,keyTime);const stringToSign='sha1\n'+keyTime+'\n'+await sha1(httpString)+'\n';const signature=await hmacSha1(signKey,stringToSign);return 'q-sign-algorithm=sha1&q-ak='+encodeURIComponent(secretId)+'&q-sign-time='+keyTime+'&q-key-time='+keyTime+'&q-header-list='+headerList+'&q-url-param-list=&q-signature='+signature}
-function makeObjectKey(extension,token,contentHash){return 'references/key-'+token+'/'+contentHash+'.'+extension}
+function makeObjectKey(extension,token,contentHash){return 'references/key-'+token+'/v2-'+contentHash+'.'+extension}
 async function readImageStream(request){
   if(!request.body)throw new Error('没有收到参考图片。');
   const reader=request.body.getReader(),chunks=[];let size=0;
-  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_IMAGE_BYTES){await reader.cancel();throw new Error('图片超过 20MB，无法上传。')}chunks.push(value)}}finally{reader.releaseLock()}
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_IMAGE_BYTES){await reader.cancel();throw new Error('图片超过 20MB，无法上传。')}chunks.push(new Uint8Array(value))}}finally{reader.releaseLock()}
   if(!size)throw new Error('没有收到参考图片。');
   const content=new Uint8Array(size);let offset=0;for(const chunk of chunks){content.set(chunk,offset);offset+=chunk.byteLength}return content;
 }
@@ -33,10 +33,15 @@ export async function onRequestPost(context){
     }else throw new Error('仅支持 PNG、JPG 或 WebP 图片。');
     const extension=ALLOWED_TYPES.get(contentType);
     if(!extension)throw new Error('仅支持 PNG、JPG 或 WebP 图片。');
+    const bytes=new Uint8Array(content.buffer||content,content.byteOffset||0,content.byteLength);
+    const png=[137,80,78,71,13,10,26,10].every((value,index)=>bytes[index]===value);
+    const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+    const webp=bytes.length>=12&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';
+    if(!(contentType==='image/png'&&png||contentType==='image/jpeg'&&jpeg||contentType==='image/webp'&&webp))throw new Error('参考图数据无效，请重新选择图片。');
     const contentHash=await sha256(content),config=readConfig(context.env),objectKey=makeObjectKey(extension,token,contentHash),host=config.COS_BUCKET+'.cos.'+config.COS_REGION+'.myqcloud.com',pathname='/'+objectKey,now=Math.floor(Date.now()/1000),keyTime=now+';'+(now+900);
     const headers={'cache-control':'public, max-age=31536000, immutable','content-type':contentType,'host':host,'x-cos-forbid-overwrite':'true'};
     const authorization=await cosAuthorization({secretId:config.COS_SECRET_ID,secretKey:config.COS_SECRET_KEY,keyTime,method:'PUT',pathname,headers});
-    const upload=await fetch('https://'+host+pathname,{method:'PUT',headers:{Authorization:authorization,'Cache-Control':headers['cache-control'],'Content-Type':contentType,'x-cos-forbid-overwrite':'true'},body:content});
+    const upload=await fetch('https://'+host+pathname,{method:'PUT',headers:{Authorization:authorization,'Cache-Control':headers['cache-control'],'Content-Type':contentType,'x-cos-forbid-overwrite':'true'},body:bytes.slice().buffer});
     if(!upload.ok&&![409,412].includes(upload.status))throw new Error('COS 写入失败（HTTP '+upload.status+'）。');
     return json({url:config.COS_PUBLIC_BASE_URL.replace(/\/+$/,'')+'/'+objectKey,key:objectKey,contentType,deduplicated:!upload.ok});
   }catch(error){console.error('upload-reference-image',error);return json({error:error instanceof Error?error.message:'参考图上传失败。'},400)}

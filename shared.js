@@ -1,7 +1,7 @@
 "use strict";
 const APIMART_BASE='https://api.apimart.ai/v1';
 // 每次完成一次改动并提交时递增。
-const APP_VERSION='468.0';
+const APP_VERSION='469.0';
 const DB_NAME='mihu-design-os',DB_VERSION=2,STORE_NAME='images',JOB_STORE_NAME='generation-jobs';
 const HISTORY_BACKUP_KEY='mihu-history-backup-v1';
 const PROMPT_ANALYSIS_MODEL='gpt-5.6-luna';
@@ -617,7 +617,7 @@ function createReferenceManager(els,maxFiles=10,maxBytes=10*1024*1024,maxTotal=5
       els.dropzone.style.display=state.files.length>=maxFiles?'none':'block';
     }
   }
-  function remove(i){const[r]=state.files.splice(i,1);if(r?.url&&!r.remote)URL.revokeObjectURL(r.url);if(els.fileInput)els.fileInput.value='';render();if(els.error)hideError(els.error)}
+  function remove(i){const[r]=state.files.splice(i,1);if(r?.url?.startsWith('blob:'))URL.revokeObjectURL(r.url);if(els.fileInput)els.fileInput.value='';render();if(els.error)hideError(els.error)}
   function add(fileList){
     const incoming=[...(fileList||[])];if(!incoming.length)return;if(els.error)hideError(els.error);
     let remaining=maxFiles-state.files.length,totalBytes=state.files.reduce((s,e)=>s+(e.file?.size||0),0),hitMax=false;
@@ -653,17 +653,18 @@ function createReferenceManager(els,maxFiles=10,maxBytes=10*1024*1024,maxTotal=5
       if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=state.files.length||to>=state.files.length)return false;
       state.files.splice(to,0,state.files.splice(from,1)[0]);render();return true;
     },
-    clear(){state.files.forEach(e=>{if(e.url&&!e.remote)URL.revokeObjectURL(e.url)});state.files=[];if(els.fileInput)els.fileInput.value='';render()},
+    clear(){state.files.forEach(e=>{if(e.url?.startsWith('blob:'))URL.revokeObjectURL(e.url)});state.files=[];if(els.fileInput)els.fileInput.value='';render()},
     async persist(){
       const urls=[];
       for(let index=0;index<state.files.length;index++){
         const entry=state.files[index];
-        if(entry.remote){urls.push(entry.url);continue}
+        if(entry.remote){urls.push(entry.uploadedUrl||entry.url);continue}
         try{
           if(!Archive.isAvailable()){urls.push(await fileToDataURI(entry.file));continue}
           const uploaded=await Archive.reference(entry.file);
-          if(entry.url)URL.revokeObjectURL(entry.url);
-          entry.url=uploaded.url;entry.remote=true;entry.file={name:entry.file.name||'reference-image',size:entry.file.size||0,type:uploaded.contentType||entry.file.type};urls.push(uploaded.url);render();
+          const probe=new Image();
+          await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('验证参考图超时，请检查网络后重试。')),15000);probe.onload=()=>{clearTimeout(timer);resolve()};probe.onerror=()=>{clearTimeout(timer);reject(new Error('上传后的参考图无法读取，请重试。'))};probe.src=uploaded.url});
+          entry.uploadedUrl=uploaded.url;entry.remote=true;urls.push(uploaded.url);render();
         }catch(error){
           const reason=error instanceof Error?error.message:'参考图上传失败。';
           throw new Error('第 '+(index+1)+' 张参考图上传失败：'+reason);
@@ -671,7 +672,7 @@ function createReferenceManager(els,maxFiles=10,maxBytes=10*1024*1024,maxTotal=5
       }
       render();return urls;
     },
-    getDataURIs(){return Promise.all(state.files.map(e=>e.remote?e.url:fileToDataURI(e.file)))},
+    getDataURIs(){return Promise.all(state.files.map(e=>e.remote?(e.uploadedUrl||e.url):fileToDataURI(e.file)))},
     getAll(){return state.files.map(e=>({file:e.file,dataUrl:e.url}))},
     isEmpty(){return state.files.length===0},
     count(){return state.files.length}
