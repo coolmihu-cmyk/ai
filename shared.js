@@ -1,7 +1,7 @@
 "use strict";
 const APIMART_BASE='https://api.apimart.ai/v1';
 // 每次完成一次改动并提交时递增。
-const APP_VERSION='470.0';
+const APP_VERSION='471.0';
 const DB_NAME='mihu-design-os',DB_VERSION=2,STORE_NAME='images',JOB_STORE_NAME='generation-jobs';
 const HISTORY_BACKUP_KEY='mihu-history-backup-v1';
 const PROMPT_ANALYSIS_MODEL='gpt-5.6-luna';
@@ -378,6 +378,13 @@ const Archive={
   async reference(file){
     const token=await CloudHistory.token();
     if(!token)throw new Error('请先在设置中保存 API Key 后再上传参考图。');
+    const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+    const fingerprint=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    const params=new URLSearchParams({sha256:fingerprint,type:file.type});
+    const lookup=await fetch('/api/upload-reference-image?'+params,{headers:{'X-History-Key':token,'Accept':'application/json'}});
+    const match=await lookup.json().catch(()=>({}));
+    if(!lookup.ok)throw new Error(match.error||'参考图检查失败，请稍后重试。');
+    if(match.found&&match.url)return match;
     let lastError;
     for(let attempt=1;attempt<=3;attempt++){
       try{
