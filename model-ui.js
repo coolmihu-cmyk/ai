@@ -18,11 +18,7 @@ const RESOLUTION_ICONS={
 const sharedReferenceManager=createReferenceManager({
   dropzone:null,fileInput:null,grid:null,count:null,error:els.errorMsg,onChange:()=>renderRefRow()
 });
-const nanoControls=Object.fromEntries(['Media','Format','Web','ImageSearch'].map(name=>[name,document.getElementById('nano'+name)]));
-for(const control of [nanoControls.Web,nanoControls.ImageSearch])control.addEventListener('change',()=>{
-  if(control===nanoControls.ImageSearch&&control.checked)nanoControls.Web.checked=true;
-  if(control===nanoControls.Web&&!control.checked)nanoControls.ImageSearch.checked=false;
-});
+const nanoControls=Object.fromEntries(['Media','Format','Search'].map(name=>[name,document.getElementById('nano'+name)]));
 nanoControls.Format.onchange=()=>{modelState.nano.outputFormat=nanoControls.Format.value};
 function syncNanoFormat(){
   const control=document.getElementById('nanoFormatControl');
@@ -620,6 +616,8 @@ function applyReferenceLibraryPayload(){
       if(payload.model==='nano'){
         state.outputFormat=settings.outputFormat==='jpeg'?'jpeg':'png';
         state.transparent=settings.background==='transparent';
+        nanoControls.Search.value=settings.imageSearch?'web-image':settings.googleSearch?'web':'off';
+        syncCreationDropdown(nanoControls.Search.closest('.creation-dropdown'));
       }
       if(config.resolutions?.some(item=>item.v===settings.resolution))state.resolution=settings.resolution;
       if(config.qualities?.some(item=>item.v===settings.quality))state.quality=settings.quality;

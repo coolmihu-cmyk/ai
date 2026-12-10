@@ -7,7 +7,7 @@ function snapshotCreationState(model){
   if(state.resolution)snapshot.resolution=state.resolution;
   if(state.quality)snapshot.quality=state.quality;
   if(state.moderation)snapshot.moderation=state.moderation;
-  if(model==='nano')Object.assign(snapshot,{thinkingLevel:'high',mediaResolution:nanoControls.Media.value,background:state.transparent?'transparent':'auto',outputFormat:state.transparent?'png':(state.outputFormat||'png'),googleSearch:nanoControls.Web.checked,imageSearch:nanoControls.ImageSearch.checked});
+  if(model==='nano')Object.assign(snapshot,{thinkingLevel:'high',mediaResolution:nanoControls.Media.value,background:state.transparent?'transparent':'auto',outputFormat:state.transparent?'png':(state.outputFormat||'png'),googleSearch:nanoControls.Search.value!=='off',imageSearch:nanoControls.Search.value==='web-image'});
   if(MODEL_CONFIG[model].supportsGif&&state.outputFormat==='gif'){snapshot.ratio='auto';snapshot.outputFormat='gif'}
   return snapshot;
 }

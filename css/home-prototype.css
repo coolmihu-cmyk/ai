@@ -68,12 +68,10 @@ body.home-page{background:#f0f0f0}.home-page .app-rail{display:none}
   .home-page .main:has(:is(#creationResolutionControl,#nanoAdvanced .creation-dropdown).open){z-index:auto}
 }
 .home-page .nano-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.home-page .nano-options .creation-select,.home-page .nano-options .nano-check{width:max-content;max-width:100%}
+.home-page .nano-options .creation-select{width:max-content;max-width:100%}
 .home-page .nano-options .creation-select-option{min-width:0;width:100%}
 .home-page :is(.nano-options,#nanoFormatControl) .creation-select-trigger:disabled{background:#ececec;cursor:not-allowed;box-shadow:none;transform:none}
 .home-page :is(.nano-options,#nanoFormatControl) .creation-select-trigger:disabled strong{color:#666}
-.home-page .nano-check input{width:16px;height:16px;margin:0;flex:none;accent-color:#141313}
-.home-page .nano-check:focus-within{outline:2px solid #141313;outline-offset:2px}
 .home-page .ref-upload-status{position:absolute;left:8px;top:8px;z-index:5;width:10px;height:10px;padding:0;border:1px solid #fff;border-radius:50%;background:#969b9e;box-shadow:0 1px 4px #0008}
 .home-page .ref-upload-status.is-ready{background:#40c560}.home-page .ref-upload-status.is-uploading{background:#aaa;animation:ref-upload-pulse 1s ease-in-out infinite}.home-page .ref-upload-status.is-failed{width:18px;height:18px;background:#d93d3d;color:white;font-size:12px;line-height:16px;cursor:pointer}
 @keyframes ref-upload-pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.home-page .ref-upload-status.is-uploading{animation:none}}
