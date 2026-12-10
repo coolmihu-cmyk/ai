@@ -55,8 +55,6 @@ body.home-page{background:#f0f0f0}.home-page .app-rail{display:none}
 .home-page .ref-stack.is-expanded .ref-add svg{width:16px;height:16px}
 }
 .home-page .ref-thumb[draggable=true]{cursor:grab}
-.home-page .nano-advanced{box-sizing:border-box;min-width:0;max-width:100%;color:#141313;font-size:13px}
-.home-page .nano-advanced[hidden]{display:none}
 .home-page #creationResolutionControl{width:max-content;max-width:100%;justify-self:start}
 .home-page #creationResolutionControl .creation-select-trigger{width:auto;max-width:100%}
 .home-page #creationResolutionControl .creation-select-menu{width:max-content;min-width:100%;max-width:calc(100vw - 40px)}
@@ -64,14 +62,13 @@ body.home-page{background:#f0f0f0}.home-page .app-rail{display:none}
 .home-page #creationResolutionControl .creation-option-visual{width:28px;flex-basis:28px}
 .home-page #creationResolutionControl .creation-option-copy{flex-wrap:wrap}
 @media(min-width:721px){
-  .home-page .app:has(:is(#creationResolutionControl,#nanoAdvanced .creation-dropdown).open),
-  .home-page .main:has(:is(#creationResolutionControl,#nanoAdvanced .creation-dropdown).open){z-index:auto}
+  .home-page .app:has(:is(#creationResolutionControl,#nanoSearchControl).open),
+  .home-page .main:has(:is(#creationResolutionControl,#nanoSearchControl).open){z-index:auto}
 }
-.home-page .nano-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.home-page .nano-options .creation-select{width:max-content;max-width:100%}
-.home-page .nano-options .creation-select-option{min-width:0;width:100%}
-.home-page :is(.nano-options,#nanoFormatControl) .creation-select-trigger:disabled{background:#ececec;cursor:not-allowed;box-shadow:none;transform:none}
-.home-page :is(.nano-options,#nanoFormatControl) .creation-select-trigger:disabled strong{color:#666}
+.home-page #nanoSearchControl{width:max-content;max-width:100%}
+.home-page #nanoSearchControl .creation-select-option{min-width:0;width:100%}
+.home-page #nanoFormatControl .creation-select-trigger:disabled{background:#ececec;cursor:not-allowed;box-shadow:none;transform:none}
+.home-page #nanoFormatControl .creation-select-trigger:disabled strong{color:#666}
 .home-page .ref-upload-status{position:absolute;left:8px;top:8px;z-index:5;width:10px;height:10px;padding:0;border:1px solid #fff;border-radius:50%;background:#969b9e;box-shadow:0 1px 4px #0008}
 .home-page .ref-upload-status.is-ready{background:#40c560}.home-page .ref-upload-status.is-uploading{background:#aaa;animation:ref-upload-pulse 1s ease-in-out infinite}.home-page .ref-upload-status.is-failed{width:18px;height:18px;background:#d93d3d;color:white;font-size:12px;line-height:16px;cursor:pointer}
 @keyframes ref-upload-pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.home-page .ref-upload-status.is-uploading{animation:none}}

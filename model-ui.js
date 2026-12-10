@@ -18,7 +18,7 @@ const RESOLUTION_ICONS={
 const sharedReferenceManager=createReferenceManager({
   dropzone:null,fileInput:null,grid:null,count:null,error:els.errorMsg,onChange:()=>renderRefRow()
 });
-const nanoControls=Object.fromEntries(['Media','Format','Search'].map(name=>[name,document.getElementById('nano'+name)]));
+const nanoControls=Object.fromEntries(['Format','Search'].map(name=>[name,document.getElementById('nano'+name)]));
 nanoControls.Format.onchange=()=>{modelState.nano.outputFormat=nanoControls.Format.value};
 function syncNanoFormat(){
   const control=document.getElementById('nanoFormatControl');
@@ -29,10 +29,6 @@ function syncNanoFormat(){
   nanoControls.Format.disabled=transparent;
   control.querySelector('.creation-select-trigger').dataset.tooltip=transparent?'透明背景仅支持 PNG':'输出格式';
   syncCreationDropdown(control);
-}
-function syncNanoMedia(available){
-  nanoControls.Media.disabled=!available;
-  syncCreationDropdown(nanoControls.Media.closest('.creation-dropdown'));
 }
 for(const key of Object.keys(MODEL_CONFIG))refManagers[key]=sharedReferenceManager;
 function getRatioFrameSize(ratio){
@@ -268,8 +264,7 @@ function updatePlaceholder(){els.promptInput.placeholder=isGifOutput()?'GIF 仅�
 /* ===================== 外置模型输出设置 ===================== */
 function renderModelSettings(){
   const config=MODEL_CONFIG[activeModel],res=config.resolutions;
-  const advanced=document.getElementById('nanoAdvanced');advanced.hidden=activeModel!=='nano';
-  if(activeModel==='nano')syncNanoMedia(refManagers.nano.count()>0);
+  document.getElementById('nanoSearchControl').hidden=activeModel!=='nano';
   els.creationResolutionSelect.innerHTML='';
   els.creationResolutionControl.hidden=!res;
 
@@ -525,7 +520,6 @@ els.composer.addEventListener('drop',event=>{
 function renderRefRow(){
   const mgr=refManagers[activeModel];
   const refs=mgr?mgr.getAll():[];
-  syncNanoMedia(activeModel==='nano'&&refs.length>0);
   if(MODEL_CONFIG[activeModel].supportsGif){syncTransparentBackgroundControl();renderRatioPop()}
   if(MODEL_CONFIG[activeModel].referenceCredits)renderModelSettings();
   els.refRow.innerHTML='';
