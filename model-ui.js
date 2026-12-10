@@ -24,7 +24,12 @@ for(const control of Object.values(nanoControls))control.addEventListener('chang
   if(control===nanoControls.Web&&!control.checked)nanoControls.ImageSearch.checked=false;
   if(nanoControls.Background.value==='transparent')nanoControls.Format.value='png';
   nanoControls.Format.disabled=nanoControls.Background.value==='transparent';
+  syncCreationDropdown(nanoControls.Format.closest('.creation-dropdown'));
 });
+function syncNanoMedia(available){
+  nanoControls.Media.disabled=!available;
+  syncCreationDropdown(nanoControls.Media.closest('.creation-dropdown'));
+}
 for(const key of Object.keys(MODEL_CONFIG))refManagers[key]=sharedReferenceManager;
 function getRatioFrameSize(ratio){
   const parts=ratio.split(':').map(Number);
@@ -100,16 +105,20 @@ function syncCreationDropdown(dropdown){
   const current=select.options[select.selectedIndex]||select.options[0];
   const currentLabel=current?.textContent||'';
   const currentValue=current?.value||'';
-  dropdown.querySelector('[data-creation-current]').textContent=currentLabel;
+  const fieldLabel=dropdown.dataset.creationLabel;
+  dropdown.querySelector('[data-creation-current]').textContent=fieldLabel?fieldLabel+' · '+currentLabel:currentLabel;
+  dropdown.querySelector('.creation-select-trigger').disabled=select.disabled;
   const triggerVisual=dropdown.querySelector('[data-creation-visual]');
-  triggerVisual.innerHTML='';
-  const currentVisual=makeCreationVisual(type,currentValue);
-  if(type==='model'){
-    currentVisual.id='creationModelIcon';
-    els.creationModelIcon=currentVisual;
+  if(triggerVisual){
+    triggerVisual.innerHTML='';
+    const currentVisual=makeCreationVisual(type,currentValue);
+    if(type==='model'){
+      currentVisual.id='creationModelIcon';
+      els.creationModelIcon=currentVisual;
+    }
+    triggerVisual.appendChild(currentVisual);
+    triggerVisual.classList.toggle('creation-resolution-mark',type==='resolution');
   }
-  triggerVisual.appendChild(currentVisual);
-  triggerVisual.classList.toggle('creation-resolution-mark',type==='resolution');
 
   const menu=dropdown.querySelector('.creation-select-menu');
   menu.innerHTML='';
@@ -120,9 +129,12 @@ function syncCreationDropdown(dropdown){
     button.setAttribute('role','option');
     button.setAttribute('aria-selected',String(option.value===select.value));
 
-    const visual=document.createElement('span');
-    visual.className='creation-option-visual';
-    visual.appendChild(makeCreationVisual(type,option.value));
+    if(!fieldLabel){
+      const visual=document.createElement('span');
+      visual.className='creation-option-visual';
+      visual.appendChild(makeCreationVisual(type,option.value));
+      button.append(visual);
+    }
 
     const copy=document.createElement('span');
     copy.className='creation-option-copy';
@@ -143,12 +155,13 @@ function syncCreationDropdown(dropdown){
       copy.appendChild(price);
     }
 
-    button.append(visual,copy);
+    button.append(copy);
     button.onclick=()=>{
       select.value=option.value;
       syncCreationDropdown(dropdown);
       closeCreationDropdowns();
       select.dispatchEvent(new Event('change',{bubbles:true}));
+      if(fieldLabel)dropdown.querySelector('.creation-select-trigger').focus();
     };
     menu.appendChild(button);
   });
@@ -246,7 +259,7 @@ function updatePlaceholder(){els.promptInput.placeholder=isGifOutput()?'GIF 仅�
 function renderModelSettings(){
   const config=MODEL_CONFIG[activeModel],res=config.resolutions;
   const advanced=document.getElementById('nanoAdvanced');advanced.hidden=activeModel!=='nano';
-  if(activeModel==='nano')document.getElementById('nanoMedia').disabled=!refManagers.nano.count();
+  if(activeModel==='nano')syncNanoMedia(refManagers.nano.count()>0);
   els.creationResolutionSelect.innerHTML='';
   els.creationResolutionControl.hidden=!res;
 
@@ -500,7 +513,7 @@ els.composer.addEventListener('drop',event=>{
 function renderRefRow(){
   const mgr=refManagers[activeModel];
   const refs=mgr?mgr.getAll():[];
-  document.getElementById('nanoMedia').disabled=activeModel!=='nano'||!refs.length;
+  syncNanoMedia(activeModel==='nano'&&refs.length>0);
   if(MODEL_CONFIG[activeModel].supportsGif){syncTransparentBackgroundControl();renderRatioPop()}
   if(MODEL_CONFIG[activeModel].referenceCredits)renderModelSettings();
   els.refRow.innerHTML='';

@@ -64,21 +64,16 @@ body.home-page{background:#f0f0f0}.home-page .app-rail{display:none}
 .home-page #creationResolutionControl .creation-option-visual{width:28px;flex-basis:28px}
 .home-page #creationResolutionControl .creation-option-copy{flex-wrap:wrap}
 @media(min-width:721px){
-  .home-page .app:has(#creationResolutionControl.open),
-  .home-page .main:has(#creationResolutionControl.open){z-index:auto}
+  .home-page .app:has(:is(#creationResolutionControl,#nanoAdvanced .creation-dropdown).open),
+  .home-page .main:has(:is(#creationResolutionControl,#nanoAdvanced .creation-dropdown).open){z-index:auto}
 }
-.home-page .nano-options{display:grid;grid-template-columns:repeat(4,minmax(0,88px)) repeat(2,minmax(0,96px));align-items:end;gap:6px}
-.home-page .nano-options label{display:grid;min-width:0;gap:4px;font-size:11px;font-weight:600;line-height:1.25}
-.home-page .nano-options select{width:100%;min-width:0;cursor:pointer}
-.home-page .creation-select-copy strong,.home-page .nano-options select,.home-page .nano-options .nano-check{font-family:inherit;font-size:12px;font-weight:680;line-height:1.25;color:#202326}
-.home-page .nano-options select,.home-page .nano-options .nano-check{box-sizing:border-box;height:42px;border:1px solid #b8b8b8;border-radius:13px;background:#fff;padding:0 10px 0 12px}
-.home-page .nano-options select:disabled{background:#ececec;color:#666}
-.home-page .nano-options .nano-check{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.home-page .nano-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.home-page .nano-options .creation-select,.home-page .nano-options .nano-check{width:max-content;max-width:100%}
+.home-page .nano-options .creation-select-option{min-width:0;width:100%}
+.home-page .nano-options .creation-select-trigger:disabled{background:#ececec;cursor:not-allowed;box-shadow:none;transform:none}
+.home-page .nano-options .creation-select-trigger:disabled strong{color:#666}
 .home-page .nano-check input{width:16px;height:16px;margin:0;flex:none;accent-color:#141313}
-.home-page .nano-advanced :focus-visible{outline:2px solid #141313;outline-offset:2px}
-@media(max-width:1000px){.home-page .nano-options{grid-template-columns:repeat(3,minmax(0,128px))}}
-@media(max-width:720px){.home-page .creation-select-copy strong,.home-page .nano-options select,.home-page .nano-options .nano-check{font-size:11px}}
-@media(max-width:540px){.home-page .nano-options{grid-template-columns:repeat(2,minmax(0,128px))}}
+.home-page .nano-check:focus-within{outline:2px solid #141313;outline-offset:2px}
 .home-page .ref-upload-status{position:absolute;left:8px;top:8px;z-index:5;width:10px;height:10px;padding:0;border:1px solid #fff;border-radius:50%;background:#969b9e;box-shadow:0 1px 4px #0008}
 .home-page .ref-upload-status.is-ready{background:#40c560}.home-page .ref-upload-status.is-uploading{background:#aaa;animation:ref-upload-pulse 1s ease-in-out infinite}.home-page .ref-upload-status.is-failed{width:18px;height:18px;background:#d93d3d;color:white;font-size:12px;line-height:16px;cursor:pointer}
 @keyframes ref-upload-pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.home-page .ref-upload-status.is-uploading{animation:none}}
