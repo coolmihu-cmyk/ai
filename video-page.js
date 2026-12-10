@@ -95,7 +95,7 @@ const VideoStudio=(()=>{
     if(fixed)el.size.value='adaptive';
     el.duration.disabled=mode==='edit';
     if(mode==='edit')el.duration.value='-1';
-    const notes={text:'',reference:'可用 @图片1、@视频1、@音频1 指代对应链接。仅音频参考也可生成视频。',frames:'首帧必填，尾帧可选。此模式使用自动比例，不混入参考视频或音频。',edit:'至少添加一段源视频。比例和时长跟随源视频，提交时按最多 30 秒输出预扣。',extend:'至少添加一段源视频，比例跟随源视频。请在提示词中说明向前或向后延长。'};
+    const notes={text:'',reference:'可用 @图片1、@视频1、@音频1 指代已上传的素材。仅音频参考也可生成视频。',frames:'首帧必填，尾帧可选。此模式使用自动比例，不混入参考视频或音频。',edit:'至少上传一段源视频。比例和时长跟随源视频，提交时按最多 30 秒输出预扣。',extend:'至少上传一段源视频，比例跟随源视频。请在提示词中说明向前或向后延长。'};
     id('videoModeNote').textContent=notes[mode];
     const hasInput=!text&&!frames&&el.videos.value.trim(),seconds=Number(el.duration.value)===-1?30:Number(el.duration.value);
     const rate=(hasInput?inputRates:rates)[el.resolution.value];

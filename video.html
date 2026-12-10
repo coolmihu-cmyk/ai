@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/video.css?v=467">
 </head>
 <body class="settings-page video-page">
-<header class="inner-prototype-header"><div class="inner-prototype-tab"><b>视频生成</b><span>PIC.SUPMIHU.CN BETA <strong id="appVersion">V480.0</strong></span></div><nav><a href="index.html">返回首页</a><a href="settings.html">输入密钥</a></nav></header>
+<header class="inner-prototype-header"><div class="inner-prototype-tab"><b>视频生成</b><span>PIC.SUPMIHU.CN BETA <strong id="appVersion">V481.0</strong></span></div><nav><a href="index.html">返回首页</a><a href="settings.html">输入密钥</a></nav></header>
 <main class="video-workspace">
   <header class="video-page-head"><div><a class="video-wordmark" href="index.html">MIHU DESIGN LAB</a><h1>视频生成</h1><p>Seedance 2.5 · 从一个画面，到一段故事。</p></div><nav aria-label="视频页导航"><a href="index.html">返回首页</a><a href="settings.html">输入密钥</a></nav></header>
   <div class="video-layout">
@@ -33,30 +33,30 @@
         <section id="videoReferences" hidden aria-labelledby="videoReferenceTitle">
           <h2 id="videoReferenceTitle">参考素材</h2>
           <div id="videoImageReferences">
-            <label for="videoImages">参考图片链接（每行一张，最多 30 张）</label><textarea id="videoImages" rows="2" placeholder="https://… 或 asset://…"></textarea>
+            <textarea id="videoImages" hidden aria-hidden="true"></textarea>
             <label class="video-file-label">上传本地图片<input id="videoImageFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
             <div id="videoImagePreviews" class="video-reference-previews"></div>
             <p class="video-note">本地支持 PNG / JPEG / WebP，单张最多 20 MB；宽高 300–6000px，宽高比 0.4–2.5。</p>
           </div>
           <div id="videoFrameReferences" hidden>
-            <label for="videoFirstFrame">首帧图片</label><input id="videoFirstFrame" type="text" placeholder="https://… 或 asset://…">
+            <input id="videoFirstFrame" type="hidden">
             <label class="video-file-label">上传首帧<input type="file" id="videoFirstFile" accept="image/png,image/jpeg,image/webp"></label>
             <div id="videoFirstPreview" class="video-reference-previews"></div>
-            <label for="videoLastFrame">尾帧图片（可选）</label><input id="videoLastFrame" type="text" placeholder="https://… 或 asset://…">
+            <input id="videoLastFrame" type="hidden">
             <label class="video-file-label">上传尾帧<input type="file" id="videoLastFile" accept="image/png,image/jpeg,image/webp"></label>
             <div id="videoLastPreview" class="video-reference-previews"></div>
           </div>
           <div id="videoOtherReferences">
-            <label for="videoVideos">参考视频链接（每行一段，最多 10 段）</label><textarea id="videoVideos" rows="2" placeholder="MP4 / MOV 的公网链接，或 asset://…"></textarea>
+            <textarea id="videoVideos" hidden aria-hidden="true"></textarea>
             <label class="video-file-label">上传本地视频<input id="videoVideoFiles" type="file" accept="video/mp4,video/quicktime,.mov" multiple></label>
             <div id="videoVideoPreviews" class="video-reference-previews"></div>
-            <p class="video-note">视频单段 2–30 秒，总时长不超过 30 秒；编辑源视频至少 4 秒。上传最多 50 MB，公网链接最多 200 MB，24–60fps。</p>
-            <label for="videoAudios">参考音频链接（每行一段，最多 10 段）</label><textarea id="videoAudios" rows="2" placeholder="WAV / MP3 的公网链接，或 asset://…"></textarea>
+            <p class="video-note">视频单段 2–30 秒，总时长不超过 30 秒；编辑源视频至少 4 秒。上传最多 50 MB，24–60fps。</p>
+            <textarea id="videoAudios" hidden aria-hidden="true"></textarea>
             <label class="video-file-label">上传本地音频<input id="videoAudioFiles" type="file" accept="audio/mpeg,audio/wav,.mp3,.wav" multiple></label>
             <div id="videoAudioPreviews" class="video-reference-previews"></div>
             <p class="video-note">音频单段 2–30 秒，总时长不超过 30 秒，单个最大 15 MB。</p>
           </div>
-          <p class="video-note">真人脸素材请先在 APIMart 素材库审核后，以 asset:// 引用。素材不得侵犯他人权益。</p>
+          <p class="video-note">真人脸素材请先在 APIMart 素材库审核。素材不得侵犯他人权益。</p>
           <p class="video-note">音视频上传至 APIMart，保存 3 天；免费额度外按账户上传设置收费。请保留本地原件。</p>
           <p id="videoUploadStatus" class="video-note" role="status"></p>
         </section>
@@ -77,7 +77,7 @@
   </div>
 </main>
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=480"></script>
-<script src="video-page.js?v=467"></script>
+<script src="shared.js?v=481"></script>
+<script src="video-page.js?v=481"></script>
 </body>
 </html>
