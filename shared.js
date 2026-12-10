@@ -1,7 +1,7 @@
 "use strict";
 const APIMART_BASE='https://api.apimart.ai/v1';
 // 每次完成一次改动并提交时递增。
-const APP_VERSION='479.0';
+const APP_VERSION='480.0';
 const DB_NAME='mihu-design-os',DB_VERSION=2,STORE_NAME='images',JOB_STORE_NAME='generation-jobs';
 const HISTORY_BACKUP_KEY='mihu-history-backup-v1';
 const PROMPT_ANALYSIS_MODEL='gpt-5.6-luna';
@@ -41,7 +41,8 @@ const MODEL_CONFIG={
   nano:{
     name:'Nano Banana 3',icon:'icon/model-nbpro-banana.svg',promptLimit:2000,
     ratios:['auto','1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'],
-    resolutions:[{v:'1K',l:'标准'},{v:'2K',l:'高清'},{v:'4K',l:'超清'},{v:'8K',l:'8K'}],
+    // APIMart Nano Banana 3 Ext 黄金价（2026-12-10），USD × 10 换算为积分。
+    resolutions:[{v:'1K',l:'标准',credits:0.12},{v:'2K',l:'高清',credits:0.14},{v:'4K',l:'超清',credits:0.18},{v:'8K',l:'8K',credits:0.2}],
     defaultResolution:'1K',generationModel:'gemini-nano-banana-3-ext',editModel:'gemini-nano-banana-3-ext',supportsTransparent:true,aspectRatioField:true
   }
 };
