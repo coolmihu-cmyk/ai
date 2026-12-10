@@ -55,13 +55,13 @@ body.home-page{background:#f0f0f0}.home-page .app-rail{display:none}
 .home-page .ref-stack.is-expanded .ref-add svg{width:16px;height:16px}
 }
 .home-page .ref-thumb[draggable=true]{cursor:grab}
-.home-page .nano-advanced{box-sizing:border-box;min-width:0;max-width:100%;margin:14px 0 0;color:#141313;font-size:13px}
+.home-page .nano-advanced{box-sizing:border-box;min-width:0;max-width:100%;color:#141313;font-size:13px}
 .home-page .nano-advanced[hidden]{display:none}
-.home-page .nano-options{display:grid;grid-template-columns:repeat(4,minmax(0,128px)) repeat(2,minmax(0,104px));align-items:end;gap:8px}
+.home-page .nano-options{display:grid;grid-template-columns:repeat(4,minmax(0,88px)) repeat(2,minmax(0,96px));align-items:end;gap:6px}
 .home-page .nano-options label{display:grid;min-width:0;gap:6px;font-size:13px;font-weight:600}
 .home-page .nano-options select{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:0 10px;border:1px solid #b8b8b8;border-radius:12px;background:#fff;color:inherit;font:inherit}
 .home-page .nano-options select:disabled{background:#ececec;color:#666}
-.home-page .nano-options .nano-check{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 10px;border:1px solid #b8b8b8;border-radius:12px;background:#fff;cursor:pointer}
+.home-page .nano-options .nano-check{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 7px;border:1px solid #b8b8b8;border-radius:12px;background:#fff;cursor:pointer;white-space:nowrap}
 .home-page .nano-check input{width:16px;height:16px;margin:0;flex:none;accent-color:#141313}
 .home-page .nano-advanced :focus-visible{outline:2px solid #141313;outline-offset:2px}
 @media(max-width:1000px){.home-page .nano-options{grid-template-columns:repeat(3,minmax(0,128px))}}

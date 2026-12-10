@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/components.css?v=20260923-428">
   <link rel="stylesheet" href="css/pages.css?v=20260923-428">
   <link rel="stylesheet" href="css/modern-ui.css?v=458">
-<link rel="stylesheet" href="css/home-prototype.css?v=475">
+<link rel="stylesheet" href="css/home-prototype.css?v=476">
   <link rel="stylesheet" href="css/typography.css?v=450">
 </head>
 <body class="home-page">
@@ -125,6 +125,13 @@
             <div class="creation-select-menu" role="listbox" aria-label="选择是否使用透明背景"></div>
           </div>
         </div>
+        <div id="nanoAdvanced" class="nano-advanced" role="group" aria-label="Nano Banana 3 参数" hidden><div class="nano-options">
+          <label>思考程度<select id="nanoThinking"><option value="minimal">轻量</option><option value="medium" selected>标准</option><option value="high">深入</option></select></label>
+          <label>参考图精度<select id="nanoMedia"><option value="low">低</option><option value="medium">中</option><option value="high" selected>高</option><option value="ultra_high">超高</option></select></label>
+          <label>背景<select id="nanoBackground"><option value="auto">自动</option><option value="opaque">不透明</option><option value="transparent">透明</option></select></label>
+          <label>输出格式<select id="nanoFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
+          <label class="nano-check"><input type="checkbox" id="nanoWeb">网页搜索</label><label class="nano-check"><input type="checkbox" id="nanoImageSearch">图片搜索</label>
+        </div></div>
         <button class="bar-btn clear-prompt-btn" id="clearPromptBtn" title="清空当前提示词" aria-label="清空当前提示词">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="m7 7 1 13h8l1-13"/><path d="M10 11v5M14 11v5"/></svg>
         </button>
@@ -140,13 +147,6 @@
         <button class="send-btn" id="sendBtn" title="Ctrl + Enter 生成" aria-label="生成图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1L12 3Z"/></svg></button>
       </div>
 
-      <div id="nanoAdvanced" class="nano-advanced" role="group" aria-label="Nano Banana 3 参数" hidden><div class="nano-options">
-        <label>思考程度<select id="nanoThinking"><option value="minimal">轻量</option><option value="medium" selected>标准</option><option value="high">深入</option></select></label>
-        <label>参考图精度<select id="nanoMedia"><option value="low">低</option><option value="medium">中</option><option value="high" selected>高</option><option value="ultra_high">超高</option></select></label>
-        <label>背景<select id="nanoBackground"><option value="auto">自动</option><option value="opaque">不透明</option><option value="transparent">透明</option></select></label>
-        <label>输出格式<select id="nanoFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
-        <label class="nano-check"><input type="checkbox" id="nanoWeb">网页搜索</label><label class="nano-check"><input type="checkbox" id="nanoImageSearch">图片搜索</label>
-      </div></div>
       </section>
       <section class="home-generation" id="homeGeneration" aria-label="当前生成任务与结果" hidden>
         <header><div><b>当前创作</b><span id="homeGenerationCount"></span></div><button type="button" class="home-generation-toggle" id="homeGenerationToggle" aria-controls="homeGenerationList" aria-expanded="true">折叠 ▴</button></header>
