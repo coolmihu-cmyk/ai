@@ -1,7 +1,7 @@
 "use strict";
 const APIMART_BASE='https://api.apimart.ai/v1';
 // 每次完成一次改动并提交时递增。
-const APP_VERSION='471.0';
+const APP_VERSION='472.0';
 const DB_NAME='mihu-design-os',DB_VERSION=2,STORE_NAME='images',JOB_STORE_NAME='generation-jobs';
 const HISTORY_BACKUP_KEY='mihu-history-backup-v1';
 const PROMPT_ANALYSIS_MODEL='gpt-5.6-luna';
@@ -48,10 +48,10 @@ const MODEL_CONFIG={
     generationModel:'moss-image-sft-1.0'
   },
   nano:{
-    name:'Nano Banana PRO',icon:'icon/model-nbpro-banana.svg',promptLimit:2000,
-    ratios:['auto','1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'],
-    resolutions:[{v:'1K',l:'标准',price:'0.3积分/张'},{v:'2K',l:'高清',price:'0.3积分/张'},{v:'4K',l:'超清',price:'0.4积分/张'}],
-    defaultResolution:'1K',generationModel:'gemini-3-pro-image-preview',editModel:'gemini-3-pro-image-preview'
+    name:'Nano Banana 3',icon:'icon/model-nbpro-banana.svg',promptLimit:2000,
+    ratios:['auto','1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9','1:4','4:1','1:8','8:1'],
+    resolutions:[{v:'1K',l:'标准'},{v:'2K',l:'高清'},{v:'4K',l:'超清'},{v:'8K',l:'8K'}],
+    defaultResolution:'1K',generationModel:'gemini-nano-banana-3-ext',editModel:'gemini-nano-banana-3-ext',supportsTransparent:true,aspectRatioField:true
   }
 };
 function estimatedImageCredits(config,resolution,referenceCount=0){

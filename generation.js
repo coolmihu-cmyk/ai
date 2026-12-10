@@ -40,6 +40,7 @@ async function buildPendingGeneration(){
     if(!/background\s*=\s*["']transparent["']/i.test(prompt))prompt+='\nbackground="transparent"';
   }
   const body={model:config.generationModel,prompt,size:state.ratio,resolution:state.resolution,n:1};
+  if(config.aspectRatioField){body.aspect_ratio=body.size;delete body.size;delete body.n}
   if(gifRequested){body.size='auto';body.output_format='gif'}
   if(config.autoSizeUsesResolution&&state.ratio==='auto'){
     body.size=state.resolution||config.defaultResolution;
