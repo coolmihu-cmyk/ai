@@ -93,10 +93,6 @@ function closeCreationDropdowns(except){
   });
 }
 
-function appendModelFreeLabel(label,value){
-  if(value!=='mosssft')return;
-  const free=document.createElement('small');free.className='creation-model-free';free.textContent='FREE';label.appendChild(free);
-}
 function syncCreationDropdown(dropdown){
   if(!dropdown)return;
   const type=dropdown.dataset.creationDropdown;
@@ -105,7 +101,6 @@ function syncCreationDropdown(dropdown){
   const currentLabel=current?.textContent||'';
   const currentValue=current?.value||'';
   dropdown.querySelector('[data-creation-current]').textContent=currentLabel;
-  if(type==='model')appendModelFreeLabel(dropdown.querySelector('[data-creation-current]'),currentValue);
   const triggerVisual=dropdown.querySelector('[data-creation-visual]');
   triggerVisual.innerHTML='';
   const currentVisual=makeCreationVisual(type,currentValue);
@@ -133,7 +128,6 @@ function syncCreationDropdown(dropdown){
     copy.className='creation-option-copy';
     const title=document.createElement('strong');
     title.textContent=option.textContent;
-    if(type==='model')appendModelFreeLabel(title,option.value);
     copy.appendChild(title);
     if(type==='model'&&option.dataset.description){
       const description=document.createElement('small');
@@ -246,7 +240,7 @@ function resizePromptInput(){
 
 function isGifOutput(){return MODEL_CONFIG[activeModel].supportsGif===true&&modelState[activeModel].outputFormat==='gif'}
 function isTextOnlyCreation(){return MODEL_CONFIG[activeModel].supportsReferences===false||isGifOutput()}
-function updatePlaceholder(){els.promptInput.placeholder=isGifOutput()?'GIF 仅支持文生图，请描述动作和循环方式':MODEL_CONFIG[activeModel].supportsReferences===false?'MOSS SFT 限时免费，仅支持文生图，请输入提示词':'请输入提示词，输入 @ 引用参考图'}
+function updatePlaceholder(){els.promptInput.placeholder=isGifOutput()?'GIF 仅支持文生图，请描述动作和循环方式':'请输入提示词，输入 @ 引用参考图'}
 
 /* ===================== 外置模型输出设置 ===================== */
 function renderModelSettings(){
@@ -466,7 +460,7 @@ window.addEventListener('scroll',event=>{if(!referenceMentionMenu.contains(event
 els.refBtn.onclick=()=>els.fileInput.click();
 async function addReferenceFiles(fileList){
   if(preparingGeneration){toast('参考图正在准备，请稍候');return}
-  if(isTextOnlyCreation()){toast(isGifOutput()?'GIF 仅支持文生图，不能上传参考图':'MOSS SFT 仅支持文生图，不能上传参考图');return}
+  if(isTextOnlyCreation()){toast('当前模式仅支持文生图，不能上传参考图');return}
   const files=Array.from(fileList||[]);
   if(!files.length)return;
   await refManagers[activeModel].addFiles(files);
@@ -689,7 +683,6 @@ els.oneClickStyleInput?.addEventListener('change',async event=>{
 
 /* ===================== 优化提示词 ===================== */
 const ENHANCE_SYSTEMS={
-  mosssft:'你是一名专业的 AI 图像提示词编辑器。请优化用户提示词，使其适合 MOSS Image SFT 文生图，清楚描述主体、构图、文字和光线。只输出最终提示词，不要添加参考图引用。',
   seedream55:'你是一名专业的 AI 图像提示词编辑器。请优化用户提示词，使其适合 Seedream 5.5，保留主体、构图、文字、光线和参考图引用。只输出优化后的提示词，不要解释。',
   seedreampro:'你是一名专业的 AI 图像提示词编辑器。请优化用户提示词，使其适合 Seedream 5.0 PRO，准确保留主体、构图、文字、材质、光线和参考图引用。只输出优化后的提示词，不要解释。',
   gpt:'你是一名专业的 AI 图像提示词编辑器。请优化用户提示词，使其结构清晰、具体且适合图片生成模型。不得改变核心意图、主体数量、人物身份和指定元素。只输出优化后的最终提示词，不要解释。',

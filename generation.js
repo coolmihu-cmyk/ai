@@ -28,14 +28,6 @@ async function buildPendingGeneration(){
   if(transparentRequested&&config.transparentRequiresSingleReference&&refCount!==1)throw new Error('透明背景需要且只能上传 1 张本身带透明通道的参考图。');
   const referenceUrls=refCount?await refMgr.persist():[];
   const endpoint='/images/generations';
-  if(config.provider==='moss'){
-    return {
-      id:'generation-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
-      body:{model:config.generationModel,prompt,size:config.sizes[state.resolution||config.defaultResolution][state.ratio],n:1,response_format:'url'},
-      endpoint:'/api/moss-image',provider:'moss',maxWaitMs:300000,prompt,model:key,
-      settings:snapshotCreationState(key),referenceUrls:[],createdAt:new Date().toISOString(),taskId:null
-    };
-  }
   if(transparentRequested&&!config.autoSizeUsesResolution&&key!=='nano'){
     prompt+=','+TRANSPARENT_ELEMENT_PROMPT;
     if(!/background\s*=\s*["']transparent["']/i.test(prompt))prompt+='\nbackground="transparent"';
@@ -72,7 +64,7 @@ async function doGenerate(){
   if(!isTextOnlyCreation()&&sharedReferenceManager.getAll().some(ref=>ref.status!=='ready')){toast('请等待参考图上传成功，或重试失败的图片');return}
   hideComposerError();
   const apiKey=Settings.getKey(),initialPrompt=els.promptInput.value.trim();
-  if(!apiKey&&MODEL_CONFIG[activeModel].provider!=='moss'){Settings.openPage();toast('请先保存 API Key');return}
+  if(!apiKey){Settings.openPage();toast('请先保存 API Key');return}
   if(!initialPrompt){showComposerError('请填写提示词。');return}
 
   preparingGeneration=true;

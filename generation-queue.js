@@ -41,7 +41,7 @@ const GenerationQueue=(()=>{
   }
 async function execute(job,hooks={}){
   const apiKey=Settings.getKey();
-  const isMoss=job.provider==='moss'||MODEL_CONFIG[job.model]?.provider==='moss';
+  const isMoss=job.provider==='moss'||job.model==='mosssft';
   if(!apiKey&&!isMoss){
     const message='请先在设置中保存 API Key，再重试此任务。';
     job.failedAt=new Date().toISOString();job.lastError=message;await PendingGeneration.save(job);hooks.failed?.(job,message);return false;
@@ -53,13 +53,7 @@ async function execute(job,hooks={}){
     let url;
     if(isMoss){
       if(job.resultUrl)url=job.resultUrl;
-      else{
-        if(job.synchronousStartedAt)throw new Error('上次 MOSS 生成连接已中断，请先确认结果；如需重新生成，请手动点击重试。');
-        job.synchronousStartedAt=new Date().toISOString();await PendingGeneration.save(job);
-        hooks.status?.('MOSS 正在生成图片，请保持页面打开');hooks.progress('processing',0);
-        url=await Moss.generate(job.body,controller.signal);
-        job.resultUrl=url;await PendingGeneration.save(job);
-      }
+      else throw new Error('MOSS 模型已下线，请切换其他模型。');
     }else if(job.taskId){
       url=await Apimart.pollTask(apiKey,job.taskId,hooks.progress,controller.signal,maxWaitMs);
     }else{
