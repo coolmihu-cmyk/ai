@@ -18,14 +18,22 @@ const RESOLUTION_ICONS={
 const sharedReferenceManager=createReferenceManager({
   dropzone:null,fileInput:null,grid:null,count:null,error:els.errorMsg,onChange:()=>renderRefRow()
 });
-const nanoControls=Object.fromEntries(['Thinking','Media','Background','Format','Web','ImageSearch'].map(name=>[name,document.getElementById('nano'+name)]));
-for(const control of Object.values(nanoControls))control.addEventListener('change',()=>{
+const nanoControls=Object.fromEntries(['Media','Format','Web','ImageSearch'].map(name=>[name,document.getElementById('nano'+name)]));
+for(const control of [nanoControls.Web,nanoControls.ImageSearch])control.addEventListener('change',()=>{
   if(control===nanoControls.ImageSearch&&control.checked)nanoControls.Web.checked=true;
   if(control===nanoControls.Web&&!control.checked)nanoControls.ImageSearch.checked=false;
-  if(nanoControls.Background.value==='transparent')nanoControls.Format.value='png';
-  nanoControls.Format.disabled=nanoControls.Background.value==='transparent';
-  syncCreationDropdown(nanoControls.Format.closest('.creation-dropdown'));
 });
+nanoControls.Format.onchange=()=>{modelState.nano.outputFormat=nanoControls.Format.value};
+function syncNanoFormat(){
+  const control=document.getElementById('nanoFormatControl');
+  control.hidden=activeModel!=='nano';
+  if(control.hidden)return;
+  const transparent=modelState.nano.transparent===true;
+  nanoControls.Format.value=transparent?'png':(modelState.nano.outputFormat||'png');
+  nanoControls.Format.disabled=transparent;
+  control.querySelector('.creation-select-trigger').dataset.tooltip=transparent?'透明背景仅支持 PNG':'输出格式';
+  syncCreationDropdown(control);
+}
 function syncNanoMedia(available){
   nanoControls.Media.disabled=!available;
   syncCreationDropdown(nanoControls.Media.closest('.creation-dropdown'));
@@ -193,6 +201,11 @@ els.creationModelSelect.onchange=()=>{
 };
 els.creationGptVersionSelect.onchange=()=>switchModel(els.creationGptVersionSelect.value);
 els.transparentBgBtn.onchange=()=>{
+  if(activeModel==='nano'){
+    modelState.nano.transparent=els.transparentBgBtn.value==='yes';
+    syncNanoFormat();
+    return;
+  }
   if(!MODEL_CONFIG[activeModel].supportsGif)return;
   modelState[activeModel].outputFormat=els.transparentBgBtn.value;
   renderRefRow();
@@ -213,6 +226,7 @@ els.creationModerationSelect.onchange=()=>{
 
 function switchModel(key){
   if(key===activeModel)return;
+  if(activeModel==='nano')els.transparentBgBtn.value='no';
   // 首页提示词是共用草稿；切换模型时只切换模型参数，不清空创作内容。
   const currentPrompt=els.promptInput.value;
   Object.entries(modelState).forEach(([modelKey,state])=>{
@@ -312,12 +326,14 @@ function syncTransparentBackgroundControl(){
   const control=els.transparentBgBtn?.closest('.creation-transparent-select');
   if(!control)return;
   const config=MODEL_CONFIG[activeModel],trigger=control.querySelector('.creation-select-trigger');
-  if(activeModel==='nano'){control.hidden=true;return}
   const select=els.transparentBgBtn,mode=config.supportsGif?'format':'transparent';
   if(control.dataset.creationDropdown!==mode){
     control.dataset.creationDropdown=mode;
     select.replaceChildren(...(config.supportsGif?[new Option('PNG','png'),new Option('GIF','gif')]:[new Option('否','no'),new Option('是','yes')]));
   }
+  if(activeModel==='nano')select.value=modelState.nano.transparent?'yes':'no';
+  syncNanoFormat();
+  els.enhanceBtn.disabled=select.value==='yes';
   if(config.supportsGif){
     select.value=modelState[activeModel].outputFormat||'png';
     select.setAttribute('aria-label','输出格式');
@@ -601,6 +617,10 @@ function applyReferenceLibraryPayload(){
       const config=MODEL_CONFIG[payload.model],settings=payload.settings||{},state=modelState[payload.model];
       if(config.ratios.includes(settings.ratio))state.ratio=settings.ratio;
       if(config.supportsGif)state.outputFormat=settings.outputFormat==='gif'?'gif':'png';
+      if(payload.model==='nano'){
+        state.outputFormat=settings.outputFormat==='jpeg'?'jpeg':'png';
+        state.transparent=settings.background==='transparent';
+      }
       if(config.resolutions?.some(item=>item.v===settings.resolution))state.resolution=settings.resolution;
       if(config.qualities?.some(item=>item.v===settings.quality))state.quality=settings.quality;
       if(config.moderations?.some(item=>item.v===settings.moderation))state.moderation=settings.moderation;
@@ -608,6 +628,7 @@ function applyReferenceLibraryPayload(){
       else{
         renderModelSettings();
         renderRatioPop();
+        syncTransparentBackgroundControl();
       }
     }
     const manager=refManagers[activeModel];

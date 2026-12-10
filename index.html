@@ -15,11 +15,11 @@
   <link rel="stylesheet" href="css/components.css?v=20260923-428">
   <link rel="stylesheet" href="css/pages.css?v=20260923-428">
   <link rel="stylesheet" href="css/modern-ui.css?v=458">
-<link rel="stylesheet" href="css/home-prototype.css?v=479">
+<link rel="stylesheet" href="css/home-prototype.css?v=480">
   <link rel="stylesheet" href="css/typography.css?v=450">
 </head>
 <body class="home-page">
-<header class="prototype-header"><div class="prototype-tab"><b><a class="home-video-entry" href="video.html" aria-label="打开视频生成页" title="视频生成">N</a>ew folder</b><span>PIC.SUPMIHU.CN BETA <strong id="appVersion">V476.0</strong></span></div><nav><a href="assets.html"><img src="icon/folder-solid.png" alt="">资产 / 任务</a><a href="settings.html"><img src="icon/key-solid.png" alt="">输入密钥</a></nav></div></header>
+<header class="prototype-header"><div class="prototype-tab"><b><a class="home-video-entry" href="video.html" aria-label="打开视频生成页" title="视频生成">N</a>ew folder</b><span>PIC.SUPMIHU.CN BETA <strong id="appVersion">V477.0</strong></span></div><nav><a href="assets.html"><img src="icon/folder-solid.png" alt="">资产 / 任务</a><a href="settings.html"><img src="icon/key-solid.png" alt="">输入密钥</a></nav></div></header>
 <div class="home-mascot-action" aria-hidden="true">
   <img class="home-mascot-screen" src="image/tv-signal.gif?v=20260909-300" alt="" aria-hidden="true">
   <img class="home-mascot" src="image/cat.png?v=20260910-301" alt="拿着画笔的黑猫">
@@ -111,6 +111,15 @@
             <button class="creation-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="creation-select-copy"><strong data-creation-current>低强度</strong></span><span class="creation-select-visual" data-creation-visual aria-hidden="true"></span><svg class="creation-select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3 3.5-3"/></svg></button>
             <div class="creation-select-menu" role="listbox" aria-label="选择内容审核强度"></div>
           </div>
+          <div class="creation-select creation-transparent-select creation-dropdown" id="nanoFormatControl" data-creation-dropdown="format" hidden>
+            <select id="nanoFormat" aria-label="输出格式" aria-hidden="true" tabindex="-1"><option value="png">PNG</option><option value="jpeg">JPEG</option></select>
+            <button class="creation-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" data-tooltip="输出格式">
+              <span class="creation-select-copy"><strong data-creation-current>PNG</strong></span>
+              <span class="creation-select-visual" data-creation-visual aria-hidden="true"></span>
+              <svg class="creation-select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3 3.5-3"/></svg>
+            </button>
+            <div class="creation-select-menu" role="listbox" aria-label="输出格式"></div>
+          </div>
           <div class="creation-select creation-transparent-select creation-dropdown" id="creationTransparentControl" data-creation-dropdown="transparent">
             <select id="transparentBgBtn" aria-label="透明背景">
               <option value="no" selected>否</option>
@@ -125,25 +134,10 @@
           </div>
         </div>
         <div id="nanoAdvanced" class="nano-advanced" role="group" aria-label="Nano Banana 3 参数" hidden><div class="nano-options">
-          <div class="creation-select creation-dropdown" data-creation-dropdown="nano-option" data-creation-label="思考程度">
-            <select id="nanoThinking" aria-label="思考程度" aria-hidden="true" tabindex="-1"><option value="minimal">轻量</option><option value="medium" selected>标准</option><option value="high">深入</option></select>
-            <button class="creation-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="creation-select-copy"><strong data-creation-current></strong></span><svg class="creation-select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3 3.5-3"/></svg></button>
-            <div class="creation-select-menu" role="listbox" aria-label="思考程度"></div>
-          </div>
           <div class="creation-select creation-dropdown" data-creation-dropdown="nano-option" data-creation-label="参考图精度">
             <select id="nanoMedia" aria-label="参考图精度" aria-hidden="true" tabindex="-1"><option value="low">低</option><option value="medium">中</option><option value="high" selected>高</option><option value="ultra_high">超高</option></select>
             <button class="creation-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="creation-select-copy"><strong data-creation-current></strong></span><svg class="creation-select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3 3.5-3"/></svg></button>
             <div class="creation-select-menu" role="listbox" aria-label="参考图精度"></div>
-          </div>
-          <div class="creation-select creation-dropdown" data-creation-dropdown="nano-option" data-creation-label="背景">
-            <select id="nanoBackground" aria-label="背景" aria-hidden="true" tabindex="-1"><option value="auto">自动</option><option value="opaque">不透明</option><option value="transparent">透明</option></select>
-            <button class="creation-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="creation-select-copy"><strong data-creation-current></strong></span><svg class="creation-select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3 3.5-3"/></svg></button>
-            <div class="creation-select-menu" role="listbox" aria-label="背景"></div>
-          </div>
-          <div class="creation-select creation-dropdown" data-creation-dropdown="nano-option" data-creation-label="输出格式">
-            <select id="nanoFormat" aria-label="输出格式" aria-hidden="true" tabindex="-1"><option value="png">PNG</option><option value="jpeg">JPEG</option></select>
-            <button class="creation-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="creation-select-copy"><strong data-creation-current></strong></span><svg class="creation-select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3 3.5-3"/></svg></button>
-            <div class="creation-select-menu" role="listbox" aria-label="输出格式"></div>
           </div>
           <label class="nano-check creation-select-trigger"><input type="checkbox" id="nanoWeb"><span class="creation-select-copy"><strong>网页搜索</strong></span></label><label class="nano-check creation-select-trigger"><input type="checkbox" id="nanoImageSearch"><span class="creation-select-copy"><strong>图片搜索</strong></span></label>
         </div></div>
@@ -183,12 +177,12 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 10 6-6 6 6"/><path d="M12 4v16"/></svg>
 </button>
 
-<script src="shared.js?v=476"></script>
+<script src="shared.js?v=477"></script>
 <script src="generation-queue.js?v=475"></script>
 <script src="asset-card.js?v=450"></script>
 <script src="core.js?v=460"></script>
-<script src="model-ui.js?v=479"></script>
-<script src="generation.js?v=475"></script>
+<script src="model-ui.js?v=480"></script>
+<script src="generation.js?v=477"></script>
 <script src="home-generation.js?v=464"></script>
 <script src="app.js?v=450"></script>
 <script src="site-scrollbars.js?v=20260911-104034"></script>
