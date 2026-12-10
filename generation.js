@@ -7,6 +7,7 @@ function snapshotCreationState(model){
   if(state.resolution)snapshot.resolution=state.resolution;
   if(state.quality)snapshot.quality=state.quality;
   if(state.moderation)snapshot.moderation=state.moderation;
+  if(model==='nano')Object.assign(snapshot,{thinkingLevel:nanoControls.Thinking.value,mediaResolution:nanoControls.Media.value,background:nanoControls.Background.value,outputFormat:nanoControls.Format.value,googleSearch:nanoControls.Web.checked,imageSearch:nanoControls.ImageSearch.checked});
   if(MODEL_CONFIG[model].supportsGif&&state.outputFormat==='gif'){snapshot.ratio='auto';snapshot.outputFormat='gif'}
   return snapshot;
 }
@@ -23,7 +24,7 @@ async function buildPendingGeneration(){
     if(Number(number)<1||Number(number)>refCount)throw new Error('参考图 '+number+' 不存在，请重新选择。');
     return '第'+Number(number)+'张参考图';
   });
-  const transparentRequested=config.supportsTransparent&&els.transparentBgBtn.value==='yes';
+  const transparentRequested=key==='nano'?nanoControls.Background.value==='transparent':config.supportsTransparent&&els.transparentBgBtn.value==='yes';
   if(transparentRequested&&config.transparentRequiresSingleReference&&refCount!==1)throw new Error('透明背景需要且只能上传 1 张本身带透明通道的参考图。');
   const referenceUrls=refCount?await refMgr.persist():[];
   const endpoint='/images/generations';
@@ -35,12 +36,17 @@ async function buildPendingGeneration(){
       settings:snapshotCreationState(key),referenceUrls:[],createdAt:new Date().toISOString(),taskId:null
     };
   }
-  if(transparentRequested&&!config.autoSizeUsesResolution){
+  if(transparentRequested&&!config.autoSizeUsesResolution&&key!=='nano'){
     prompt+=','+TRANSPARENT_ELEMENT_PROMPT;
     if(!/background\s*=\s*["']transparent["']/i.test(prompt))prompt+='\nbackground="transparent"';
   }
   const body={model:config.generationModel,prompt,size:state.ratio,resolution:state.resolution,n:1};
   if(config.aspectRatioField){body.aspect_ratio=body.size;delete body.size;delete body.n}
+  if(key==='nano'){
+    body.thinking_level=nanoControls.Thinking.value;body.background=nanoControls.Background.value;body.output_format=nanoControls.Format.value;
+    if(referenceUrls.length)body.media_resolution=nanoControls.Media.value;
+    body.google_search=nanoControls.Web.checked;body.image_search=nanoControls.ImageSearch.checked;
+  }
   if(gifRequested){body.size='auto';body.output_format='gif'}
   if(config.autoSizeUsesResolution&&state.ratio==='auto'){
     body.size=state.resolution||config.defaultResolution;
@@ -49,7 +55,7 @@ async function buildPendingGeneration(){
   if(config.apiVersion)body.version=config.apiVersion;
   if(state.quality)body.quality=state.quality;
   if(state.moderation||config.defaultModeration)body.moderation=state.moderation||config.defaultModeration;
-  if(transparentRequested){body.background='transparent';body.output_format='png'}
+  if(transparentRequested&&key!=='nano'){body.background='transparent';body.output_format='png'}
   if(referenceUrls.length)body.image_urls=referenceUrls;
 
   return {

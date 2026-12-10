@@ -55,6 +55,7 @@ body.home-page{background:#f0f0f0}.home-page .app-rail{display:none}
 .home-page .ref-stack.is-expanded .ref-add svg{width:16px;height:16px}
 }
 .home-page .ref-thumb[draggable=true]{cursor:grab}
+.home-page .nano-advanced{margin:14px 0 0;padding:12px 0 0;border-top:1px solid #b8b8b8;font-size:13px}.home-page .nano-advanced summary{cursor:pointer;font-weight:600}.home-page .nano-options{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-top:12px}.home-page .nano-options label{display:grid;gap:5px;font-size:12px}.home-page .nano-options select{min-width:105px;padding:7px;border:1px solid #b8b8b8;border-radius:7px;background:#fff;font:inherit}.home-page .nano-options .nano-check{display:flex;align-items:center;gap:6px;min-height:32px}.home-page .nano-advanced p{margin:10px 0 0;color:#666;font-size:12px}
 .home-page .ref-upload-status{position:absolute;left:8px;top:8px;z-index:5;width:10px;height:10px;padding:0;border:1px solid #fff;border-radius:50%;background:#969b9e;box-shadow:0 1px 4px #0008}
 .home-page .ref-upload-status.is-ready{background:#40c560}.home-page .ref-upload-status.is-uploading{background:#aaa;animation:ref-upload-pulse 1s ease-in-out infinite}.home-page .ref-upload-status.is-failed{width:18px;height:18px;background:#d93d3d;color:white;font-size:12px;line-height:16px;cursor:pointer}
 @keyframes ref-upload-pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.home-page .ref-upload-status.is-uploading{animation:none}}

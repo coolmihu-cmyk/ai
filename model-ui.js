@@ -17,6 +17,13 @@ const RESOLUTION_ICONS={
 const sharedReferenceManager=createReferenceManager({
   dropzone:null,fileInput:null,grid:null,count:null,error:els.errorMsg,onChange:()=>renderRefRow()
 });
+const nanoControls=Object.fromEntries(['Thinking','Media','Background','Format','Web','ImageSearch'].map(name=>[name,document.getElementById('nano'+name)]));
+for(const control of Object.values(nanoControls))control.addEventListener('change',()=>{
+  if(control===nanoControls.ImageSearch&&control.checked)nanoControls.Web.checked=true;
+  if(control===nanoControls.Web&&!control.checked)nanoControls.ImageSearch.checked=false;
+  if(nanoControls.Background.value==='transparent')nanoControls.Format.value='png';
+  nanoControls.Format.disabled=nanoControls.Background.value==='transparent';
+});
 for(const key of Object.keys(MODEL_CONFIG))refManagers[key]=sharedReferenceManager;
 function getRatioFrameSize(ratio){
   const parts=ratio.split(':').map(Number);
@@ -243,6 +250,8 @@ function updatePlaceholder(){els.promptInput.placeholder=isGifOutput()?'GIF 仅�
 /* ===================== 外置模型输出设置 ===================== */
 function renderModelSettings(){
   const config=MODEL_CONFIG[activeModel],res=config.resolutions;
+  const advanced=document.getElementById('nanoAdvanced');advanced.hidden=activeModel!=='nano';
+  if(activeModel==='nano')document.getElementById('nanoMedia').disabled=!refManagers.nano.count();
   els.creationResolutionSelect.innerHTML='';
   els.creationResolutionControl.hidden=!res;
 
@@ -295,6 +304,7 @@ function syncTransparentBackgroundControl(){
   const control=els.transparentBgBtn?.closest('.creation-transparent-select');
   if(!control)return;
   const config=MODEL_CONFIG[activeModel],trigger=control.querySelector('.creation-select-trigger');
+  if(activeModel==='nano'){control.hidden=true;return}
   const select=els.transparentBgBtn,mode=config.supportsGif?'format':'transparent';
   if(control.dataset.creationDropdown!==mode){
     control.dataset.creationDropdown=mode;
@@ -495,6 +505,7 @@ els.composer.addEventListener('drop',event=>{
 function renderRefRow(){
   const mgr=refManagers[activeModel];
   const refs=mgr?mgr.getAll():[];
+  document.getElementById('nanoMedia').disabled=activeModel!=='nano'||!refs.length;
   if(MODEL_CONFIG[activeModel].supportsGif){syncTransparentBackgroundControl();renderRatioPop()}
   if(MODEL_CONFIG[activeModel].referenceCredits)renderModelSettings();
   els.refRow.innerHTML='';
