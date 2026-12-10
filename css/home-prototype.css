@@ -57,6 +57,16 @@ body.home-page{background:#f0f0f0}.home-page .app-rail{display:none}
 .home-page .ref-thumb[draggable=true]{cursor:grab}
 .home-page .nano-advanced{box-sizing:border-box;min-width:0;max-width:100%;color:#141313;font-size:13px}
 .home-page .nano-advanced[hidden]{display:none}
+.home-page #creationResolutionControl{width:max-content;max-width:100%;justify-self:start}
+.home-page #creationResolutionControl .creation-select-trigger{width:auto;max-width:100%}
+.home-page #creationResolutionControl .creation-select-menu{width:max-content;min-width:100%;max-width:calc(100vw - 40px)}
+.home-page #creationResolutionControl .creation-select-option{gap:8px}
+.home-page #creationResolutionControl .creation-option-visual{width:28px;flex-basis:28px}
+.home-page #creationResolutionControl .creation-option-copy{flex-wrap:wrap}
+@media(min-width:721px){
+  .home-page .app:has(#creationResolutionControl.open),
+  .home-page .main:has(#creationResolutionControl.open){z-index:auto}
+}
 .home-page .nano-options{display:grid;grid-template-columns:repeat(4,minmax(0,88px)) repeat(2,minmax(0,96px));align-items:end;gap:6px}
 .home-page .nano-options label{display:grid;min-width:0;gap:4px;font-size:11px;font-weight:600;line-height:1.25}
 .home-page .nano-options select{width:100%;min-width:0;cursor:pointer}
