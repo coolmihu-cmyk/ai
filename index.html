@@ -15,11 +15,11 @@
   <link rel="stylesheet" href="css/components.css?v=20260923-428">
   <link rel="stylesheet" href="css/pages.css?v=20260923-428">
   <link rel="stylesheet" href="css/modern-ui.css?v=458">
-<link rel="stylesheet" href="css/home-prototype.css?v=467">
+<link rel="stylesheet" href="css/home-prototype.css?v=474">
   <link rel="stylesheet" href="css/typography.css?v=450">
 </head>
 <body class="home-page">
-<header class="prototype-header"><div class="prototype-tab"><b><a class="home-video-entry" href="video.html" aria-label="打开视频生成页" title="视频生成">N</a>ew folder</b><span>PIC.SUPMIHU.CN BETA <strong id="appVersion">V473.0</strong></span></div><nav><a href="assets.html"><img src="icon/folder-solid.png" alt="">资产 / 任务</a><a href="settings.html"><img src="icon/key-solid.png" alt="">输入密钥</a></nav></div></header>
+<header class="prototype-header"><div class="prototype-tab"><b><a class="home-video-entry" href="video.html" aria-label="打开视频生成页" title="视频生成">N</a>ew folder</b><span>PIC.SUPMIHU.CN BETA <strong id="appVersion">V474.0</strong></span></div><nav><a href="assets.html"><img src="icon/folder-solid.png" alt="">资产 / 任务</a><a href="settings.html"><img src="icon/key-solid.png" alt="">输入密钥</a></nav></div></header>
 <div class="home-mascot-action" aria-hidden="true">
   <img class="home-mascot-screen" src="image/tv-signal.gif?v=20260909-300" alt="" aria-hidden="true">
   <img class="home-mascot" src="image/cat.png?v=20260910-301" alt="拿着画笔的黑猫">
@@ -140,13 +140,13 @@
         <button class="send-btn" id="sendBtn" title="Ctrl + Enter 生成" aria-label="生成图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1L12 3Z"/></svg></button>
       </div>
 
-      <details id="nanoAdvanced" class="nano-advanced" hidden><summary>更多设置</summary><div class="nano-options">
+      <div id="nanoAdvanced" class="nano-advanced" role="group" aria-label="Nano Banana 3 参数" hidden><div class="nano-options">
         <label>思考程度<select id="nanoThinking"><option value="minimal">轻量</option><option value="medium" selected>标准</option><option value="high">深入</option></select></label>
         <label>参考图精度<select id="nanoMedia"><option value="low">低</option><option value="medium">中</option><option value="high" selected>高</option><option value="ultra_high">超高</option></select></label>
         <label>背景<select id="nanoBackground"><option value="auto">自动</option><option value="opaque">不透明</option><option value="transparent">透明</option></select></label>
         <label>输出格式<select id="nanoFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
         <label class="nano-check"><input type="checkbox" id="nanoWeb">网页搜索</label><label class="nano-check"><input type="checkbox" id="nanoImageSearch">图片搜索</label>
-      </div><p>搜索和参考图精度可能影响费用，实际以 APIMart 账单为准。</p></details>
+      </div><p>搜索和参考图精度可能影响费用，实际以 APIMart 账单为准。</p></div>
       </section>
       <section class="home-generation" id="homeGeneration" aria-label="当前生成任务与结果" hidden>
         <header><div><b>当前创作</b><span id="homeGenerationCount"></span></div><button type="button" class="home-generation-toggle" id="homeGenerationToggle" aria-controls="homeGenerationList" aria-expanded="true">折叠 ▴</button></header>
@@ -168,11 +168,11 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 10 6-6 6 6"/><path d="M12 4v16"/></svg>
 </button>
 
-<script src="shared.js?v=473"></script>
+<script src="shared.js?v=474"></script>
 <script src="generation-queue.js?v=468"></script>
 <script src="asset-card.js?v=450"></script>
 <script src="core.js?v=460"></script>
-<script src="model-ui.js?v=473"></script>
+<script src="model-ui.js?v=474"></script>
 <script src="generation.js?v=473"></script>
 <script src="home-generation.js?v=464"></script>
 <script src="app.js?v=450"></script>

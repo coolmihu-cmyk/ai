@@ -10,6 +10,7 @@ const MODEL_VERSIONS={
 const selectedModelVersions={gpt:activeModel,seedream:'seedream55'};
 function creationModelFamily(key){return key.startsWith('gpt')?'gpt':key.startsWith('seedream')?'seedream':key}
 const RESOLUTION_ICONS={
+  '8K':'icon/resolution-8k.svg',
   '1k':'icon/resolution-1k.png','1K':'icon/resolution-1k.png',
   '1.5K':'icon/resolution-1k-plus.png','2k':'icon/resolution-2k.png',
   '2K':'icon/resolution-2k.png','4k':'icon/resolution-4k.png','4K':'icon/resolution-4k.png'
